@@ -5,69 +5,201 @@
   <meta charset="UTF-8">
   <title>中国地级行政区制霸</title>
   <style>
+    :root {
+      --bg-color: #83565c;
+      --text-color: #ffffff;
+      --title-color: #cccccc;
+      --border-color: #2a2a2a;
+      --hover-bg: #794e4e;
+      --color-unvisited: #ffffff;
+      --color-passed: #ffefef;
+      --color-visited: #ffafa8;
+      --color-lived: #db5959;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      background-color: #f5f5f5;
+      min-height: 100vh;
       margin: 0;
-      padding: 20px;
+      padding: 3rem 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", STSong, serif;
+      line-height: 2;
     }
 
     h1 {
-      color: #333;
-      margin-bottom: 5px;
+      margin: 0 0 1.8rem;
+      color: var(--title-color);
+      font-size: 2rem;
+      font-weight: normal;
+      letter-spacing: 7px;
+      text-align: center;
     }
 
     .panel {
-      background: #fff;
-      padding: 15px 25px;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-      margin-bottom: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
+      width: min(96%, 960px);
+      margin: 0 auto 1.8rem;
+      padding: 1.2rem 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      background-color: var(--hover-bg);
+      color: var(--text-color);
+      box-shadow: none;
     }
 
     .score-board {
-      font-size: 20px;
-      font-weight: bold;
-      color: #1890ff;
+      color: #f1d8d8;
+      font-size: 1.25rem;
+      font-weight: normal;
+      letter-spacing: 0.08em;
     }
 
     .legend {
       display: flex;
-      gap: 15px;
       flex-wrap: wrap;
       justify-content: center;
+      gap: 0.8rem 1.4rem;
     }
 
     .legend-item {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 14px;
-      color: #555;
+      color: var(--text-color);
+      font-size: 0.9rem;
     }
 
     .color-box {
       width: 16px;
       height: 16px;
+      flex: 0 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
       border-radius: 3px;
-      border: 1px solid #ffffffff;
+    }
+
+    .box-unvisited { background-color: var(--color-unvisited); }
+    .box-passed { background-color: var(--color-passed); }
+    .box-visited { background-color: var(--color-visited); }
+    .box-lived { background-color: var(--color-lived); }
+
+    .map-zoom-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      width: min(96%, 960px);
+      margin: 0 auto 1rem;
+      color: var(--text-color);
+      font-size: 0.95rem;
+    }
+
+    .map-zoom-controls button {
+      min-width: 2.6rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 5px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .map-zoom-controls button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .map-zoom-controls button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .map-zoom-controls button:focus-visible {
+      outline: 1px dashed currentColor;
+      outline-offset: 3px;
+    }
+
+    #zoom-level {
+      min-width: 3.8rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #f1d8d8;
+    }
+
+    .zoom-hint {
+      flex-basis: 100%;
+      color: #cdbabb;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .map-viewport {
+      width: 100vw;
+      max-width: none;
+      overflow: visible;
+      position: relative;
+    }
+
+    .map-viewport.is-zoomed {
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-color: rgba(255, 255, 255, 0.45) rgba(255, 255, 255, 0.08);
+      touch-action: pan-x pan-y;
+    }
+
+    .map-viewport.is-dragging {
+      cursor: grabbing;
+      user-select: none;
     }
 
     .map-container {
-      width: 98%;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-      overflow: auto;
+      width: 100vw;
+      max-width: none;
       height: auto;
+      margin: 0 auto;
+      flex: 0 0 auto;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .map-container > svg {
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      margin: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .map-viewport.is-zoomed .map-container > svg path,
+    .map-viewport.is-zoomed .map-container > svg polygon,
+    .map-viewport.is-zoomed .map-container > svg rect {
+      cursor: grab;
+    }
+
+    .map-viewport.is-dragging .map-container > svg path,
+    .map-viewport.is-dragging .map-container > svg polygon,
+    .map-viewport.is-dragging .map-container > svg rect {
+      cursor: grabbing;
     }
 
     svg path,
@@ -77,45 +209,96 @@
       transition: fill 0.2s ease;
     }
 
-    :root {
-      --color-unvisited: #ffffffff;
-      --color-passed: #ffefefff;
-      --color-visited: #ffafa8ff;
-      --color-lived: #db5959ff;
+    .status-unvisited { fill: var(--color-unvisited) !important; }
+    .status-passed { fill: var(--color-passed) !important; }
+    .status-visited { fill: var(--color-visited) !important; }
+    .status-lived { fill: var(--color-lived) !important; }
+
+    .panel > div[style*="border-top"] {
+      width: 100%;
+      border-top-color: rgba(255, 255, 255, 0.28) !important;
     }
 
-    .box-unvisited {
-      background-color: var(--color-unvisited);
+    .panel span[style*="color: #666"],
+    .panel label,
+    .panel label[style] {
+      color: #f0e3e3 !important;
     }
 
-    .box-passed {
-      background-color: var(--color-passed);
+    .panel input[type="color"] {
+      border: 1px solid rgba(255, 255, 255, 0.65) !important;
+      border-radius: 4px !important;
+      background: transparent;
     }
 
-    .box-visited {
-      background-color: var(--color-visited);
+    .panel input[type="checkbox"] {
+      accent-color: #d9a4a4;
     }
 
-    .box-lived {
-      background-color: var(--color-lived);
+    #share-btn {
+      margin-top: 0.35rem !important;
+      padding: 0.55em 1.1em !important;
+      border: 1px solid rgba(255, 255, 255, 0.65) !important;
+      border-radius: 5px !important;
+      background: transparent !important;
+      color: inherit !important;
+      font: inherit !important;
+      font-size: 0.95rem !important;
+      font-weight: normal !important;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .status-unvisited {
-      fill: var(--color-unvisited) !important;
+    #share-btn:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    .status-passed {
-      fill: var(--color-passed) !important;
+    #share-btn:focus-visible,
+    .panel input:focus-visible {
+      outline: 1px dashed currentColor;
+      outline-offset: 3px;
     }
 
-    .status-visited {
-      fill: var(--color-visited) !important;
+    .panel > div[style*="font-style: italic"] {
+      color: #cdbabb !important;
     }
 
-    .status-lived {
-      fill: var(--color-lived) !important;
+    ::selection {
+      background-color: #f0eaff;
+      color: #121212;
     }
-  </style>
+
+    @media (max-width: 600px) {
+      body {
+        padding: 2rem 0;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+        letter-spacing: 4px;
+      }
+
+      .panel {
+        width: 100%;
+        padding: 1rem 0.8rem;
+      }
+
+      .legend {
+        gap: 0.55rem 0.9rem;
+      }
+
+      .map-zoom-controls {
+        width: 100%;
+        padding: 0 0.6rem;
+        gap: 0.45rem;
+      }
+
+      .zoom-hint {
+        font-size: 0.72rem;
+      }
+    }
+</style>
 </head>
 
 <body>
@@ -168,7 +351,16 @@
     </div>
   </div>
 
-  <div class="map-container" id="map">
+  <div class="map-zoom-controls" role="group" aria-label="地图缩放控制">
+    <button type="button" id="zoom-out" aria-label="缩小地图">−</button>
+    <output id="zoom-level" aria-live="polite">100%</output>
+    <button type="button" id="zoom-in" aria-label="放大地图">＋</button>
+    <button type="button" id="zoom-reset">重置</button>
+    <span class="zoom-hint">Ctrl + 滚轮缩放 · 放大后按住地图拖动</span>
+  </div>
+
+  <div class="map-viewport" id="map-viewport">
+    <div class="map-container" id="map">
     <?xml version="1.0" encoding="UTF-8"?>
     <svg id="_图层" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 596 841">
       <!-- Generator: Adobe Illustrator 29.4.0, SVG Export Plug-In . SVG Version: 2.1.0 Build 152)  -->
@@ -3051,6 +3243,7 @@
         </text>
       </g>
     </svg>
+    </div>
   </div>
 
   <script>
@@ -3072,6 +3265,139 @@
       const shareBtn = document.getElementById('share-btn');
       const viewport = document.getElementById('map');
 
+      // ===== 地图缩放 / 拖动 =====
+      const mapViewport = document.getElementById('map-viewport');
+      const zoomInBtn = document.getElementById('zoom-in');
+      const zoomOutBtn = document.getElementById('zoom-out');
+      const zoomResetBtn = document.getElementById('zoom-reset');
+      const zoomLevel = document.getElementById('zoom-level');
+      const mapSvg = mapContainer.querySelector('svg');
+      const mapViewBox = mapSvg && mapSvg.viewBox ? mapSvg.viewBox.baseVal : null;
+      const mapAspectRatio = mapViewBox && mapViewBox.width > 0
+        ? mapViewBox.height / mapViewBox.width
+        : (841 / 596);
+      const MIN_MAP_SCALE = 0.5;
+      const MAX_MAP_SCALE = 4;
+      const MAP_SCALE_STEP = 0.25;
+      let mapScale = 1;
+      let mapDrag = null;
+      let suppressNextMapClick = false;
+
+      function updateMapZoomLayout() {
+        const baseWidth = window.innerWidth;
+        mapContainer.style.width = `${Math.round(baseWidth * mapScale)}px`;
+
+        if (mapScale > 1) {
+          mapViewport.classList.add('is-zoomed');
+          const scaledMapHeight = baseWidth * mapScale * mapAspectRatio;
+          const viewportHeight = Math.min(window.innerHeight * 0.84, scaledMapHeight);
+          mapViewport.style.height = `${Math.max(1, Math.round(viewportHeight))}px`;
+          mapViewport.style.overflow = 'auto';
+        } else {
+          mapViewport.classList.remove('is-zoomed', 'is-dragging');
+          mapViewport.style.height = 'auto';
+          mapViewport.style.overflow = 'visible';
+          mapViewport.scrollLeft = 0;
+          mapViewport.scrollTop = 0;
+        }
+
+        zoomLevel.textContent = `${Math.round(mapScale * 100)}%`;
+        zoomOutBtn.disabled = mapScale <= MIN_MAP_SCALE;
+        zoomInBtn.disabled = mapScale >= MAX_MAP_SCALE;
+      }
+
+      function setMapZoom(nextScale) {
+        const clampedScale = Math.min(
+          MAX_MAP_SCALE,
+          Math.max(MIN_MAP_SCALE, Math.round(nextScale * 100) / 100)
+        );
+        if (clampedScale === mapScale) return;
+
+        // 已经放大时，保持当前视口中心所对应的地图位置；首次放大则以地图中心为锚点。
+        let anchorX;
+        let anchorY;
+        if (mapScale > 1) {
+          anchorX = (mapViewport.scrollLeft + mapViewport.clientWidth / 2) / mapScale;
+          anchorY = (mapViewport.scrollTop + mapViewport.clientHeight / 2) / mapScale;
+        } else {
+          anchorX = window.innerWidth / 2;
+          anchorY = window.innerWidth * mapAspectRatio / 2;
+        }
+
+        mapScale = clampedScale;
+        updateMapZoomLayout();
+
+        if (mapScale > 1) {
+          mapViewport.scrollLeft = anchorX * mapScale - mapViewport.clientWidth / 2;
+          mapViewport.scrollTop = anchorY * mapScale - mapViewport.clientHeight / 2;
+        }
+      }
+
+      zoomInBtn.addEventListener('click', () => setMapZoom(mapScale + MAP_SCALE_STEP));
+      zoomOutBtn.addEventListener('click', () => setMapZoom(mapScale - MAP_SCALE_STEP));
+      zoomResetBtn.addEventListener('click', () => {
+        mapScale = 1;
+        updateMapZoomLayout();
+      });
+
+      // 仅在地图区域内按住 Ctrl 滚轮时缩放，不接管普通页面滚动。
+      mapViewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        setMapZoom(mapScale + (event.deltaY < 0 ? MAP_SCALE_STEP : -MAP_SCALE_STEP));
+      }, { passive: false });
+
+      // 放大后使用鼠标拖动地图视口；普通点击仍由行政区自身的点击事件处理。
+      mapViewport.addEventListener('pointerdown', (event) => {
+        if (mapScale <= 1 || event.pointerType !== 'mouse' || event.button !== 0) return;
+        mapDrag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          startScrollLeft: mapViewport.scrollLeft,
+          startScrollTop: mapViewport.scrollTop,
+          moved: false
+        };
+      });
+
+      window.addEventListener('pointermove', (event) => {
+        if (!mapDrag || event.pointerId !== mapDrag.pointerId) return;
+        const dx = event.clientX - mapDrag.startX;
+        const dy = event.clientY - mapDrag.startY;
+        if (!mapDrag.moved && Math.hypot(dx, dy) > 4) {
+          mapDrag.moved = true;
+          mapViewport.classList.add('is-dragging');
+        }
+        if (mapDrag.moved) {
+          event.preventDefault();
+          mapViewport.scrollLeft = mapDrag.startScrollLeft - dx;
+          mapViewport.scrollTop = mapDrag.startScrollTop - dy;
+        }
+      }, { passive: false });
+
+      function finishMapDrag(event) {
+        if (!mapDrag || event.pointerId !== mapDrag.pointerId) return;
+        const wasDragged = mapDrag.moved;
+        mapDrag = null;
+        mapViewport.classList.remove('is-dragging');
+        if (wasDragged) {
+          suppressNextMapClick = true;
+          window.setTimeout(() => { suppressNextMapClick = false; }, 0);
+        }
+      }
+
+      window.addEventListener('pointerup', finishMapDrag);
+      window.addEventListener('pointercancel', finishMapDrag);
+      mapViewport.addEventListener('click', (event) => {
+        if (!suppressNextMapClick) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        suppressNextMapClick = false;
+      }, true);
+
+      updateMapZoomLayout();
+      window.addEventListener('resize', updateMapZoomLayout);
+
       // ===== 地名 显示 / 隐藏 =====
       const labelCb = document.getElementById('toggle-labels');
 
@@ -3082,12 +3408,12 @@
         if (!root) return;
         const isShown = (el) => {
           const gid = el.getAttribute('id') || '';
-          if (mode === 'all') return true;
           if (mode === 'none') return false;
-          if (mode === 'prov') return gid.indexOf('_省_') === 0; // 只显示省级/直辖市
+          if (mode === 'prov') return gid.indexOf('_省_') === 0;
           return true;
         };
-        // 根组整体开，子组各自开，这样导出 PNG 时 style 属性会被序列化，所见即所得
+        // 用 inline style 而不是 CSS 类：导出 PNG 时 SVG 被 XMLSerializer 序列化，
+        // 文档级 CSS 不会跟着走，inline style 才能保证“屏幕所见 = 导出所得”。
         root.style.display = (mode === 'none') ? 'none' : '';
         root.querySelectorAll(':scope > g').forEach(g => {
           g.style.display = isShown(g) ? '' : 'none';
@@ -3153,7 +3479,8 @@
           region.setAttribute('fill', fillColor);
         });
 
-        const liveTotalScore = (liveCountPassed * 1) + (liveCountVisited * 3) + (liveCountLived * 5);
+        // 分值必须和面板/图例一致：途经1 / 到访2 / 长居3
+        const liveTotalScore = (liveCountPassed * 1) + (liveCountVisited * 2) + (liveCountLived * 3);
 
         const scoreboardGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
         scoreboardGroup.setAttribute("id", "exported-scoreboard");
@@ -3162,10 +3489,10 @@
         bgRect.setAttribute("x", "30");
         bgRect.setAttribute("y", "680");
         bgRect.setAttribute("width", "160");
-        bgRect.setAttribute("height", "130");
+        bgRect.setAttribute("height", "152");
         bgRect.setAttribute("rx", "10");
-        bgRect.setAttribute("fill", "#ffffff");
-        bgRect.setAttribute("stroke", "#e8e8e8");
+        bgRect.setAttribute("fill", "#794e4e");
+        bgRect.setAttribute("stroke", "#2a2a2a");
         bgRect.setAttribute("stroke-width", "2");
         bgRect.setAttribute("opacity", "0.95");
         scoreboardGroup.appendChild(bgRect);
@@ -3182,10 +3509,11 @@
           return textNode;
         }
 
-        scoreboardGroup.appendChild(createSvgText(`总分：${liveTotalScore}`, "45", "712", "14", "#1890ff", true));
-        scoreboardGroup.appendChild(createSvgText(`▪ 途径：${liveCountPassed} 个`, "45", "738", "12", currentColors.passed, true));
+        scoreboardGroup.appendChild(createSvgText(`总分：${liveTotalScore}`, "45", "712", "14", "#f1d8d8", true));
+        scoreboardGroup.appendChild(createSvgText(`▪ 途经：${liveCountPassed} 个`, "45", "738", "12", currentColors.passed, true));
         scoreboardGroup.appendChild(createSvgText(`▪ 到访：${liveCountVisited} 个`, "45", "762", "12", currentColors.visited, true));
         scoreboardGroup.appendChild(createSvgText(`▪ 长居：${liveCountLived} 个`, "45", "786", "12", currentColors.lived, true));
+        scoreboardGroup.appendChild(createSvgText(`▪ 未去过：${regions.length - liveCountPassed - liveCountVisited - liveCountLived} 个`, "45", "808", "12", "#999999", true));
 
         originalSvg.appendChild(scoreboardGroup);
 
@@ -3215,7 +3543,7 @@
           canvas.height = tempImg.height;
           const ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = '#f5f5f5';
+          ctx.fillStyle = '#83565c';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
           ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
@@ -3229,7 +3557,6 @@
           document.body.appendChild(downloadLink);
           downloadLink.click();
           document.body.removeChild(downloadLink);
-态
           URL.revokeObjectURL(blobURL);
           shareBtn.textContent = '保存足迹截图';
           shareBtn.style.backgroundColor = '#52c41a';
